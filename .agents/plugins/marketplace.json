@@ -1,0 +1,20 @@
+{
+  "name": "folio-local",
+  "interface": {
+    "displayName": "Folio 工作室"
+  },
+  "plugins": [
+    {
+      "name": "folio",
+      "source": {
+        "source": "local",
+        "path": "./plugins/folio"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

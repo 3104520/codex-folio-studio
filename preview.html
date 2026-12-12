@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Folio Studio · 纸墨 2.0 主题预览</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--canvas);
+    color: var(--ink);
+    font: 15px/1.6 "Anthropic Sans Desktop", "Microsoft YaHei UI", sans-serif;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+  main { max-width: 960px; margin: auto; padding: 40px 28px 64px; }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap;
+    padding-bottom: 18px; border-bottom: 1px solid var(--border);
+  }
+  .brand { display: inline-flex; align-items: center; gap: 8px; font: 600 22px/1.2 "Anthropic Serif Desktop", Georgia, serif; }
+  .brand span { color: var(--accent); }
+  nav { display: flex; gap: 6px; flex-wrap: wrap; }
+  button {
+    cursor: pointer; font: 500 13px/1 "Anthropic Sans Desktop", "Microsoft YaHei UI", sans-serif;
+    border: 1px solid var(--border); border-radius: 999px; padding: 8px 14px;
+    background: transparent; color: var(--ink); transition: all 140ms ease;
+  }
+  button[aria-pressed="true"], #copy {
+    background: var(--accent); border-color: var(--accent); color: #ffffff;
+  }
+  .grid { display: grid; grid-template-columns: 220px 1fr; gap: 20px; margin-top: 28px; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .sidebar {
+    background: var(--sidebar); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .side-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 4px 8px; }
+  .side-row { padding: 7px 10px; border-radius: 7px; font-size: 13px; color: var(--muted); }
+  .side-row.active {
+    background: var(--active); color: var(--ink); font-weight: 500;
+    box-shadow: inset 2.5px 0 0 var(--accent);
+  }
+  .stage {
+    border: 1px solid var(--border); border-radius: 16px; padding: 24px 26px;
+    background: var(--canvas); display: flex; flex-direction: column; gap: 16px;
+  }
+  .bubble {
+    align-self: flex-end; background: var(--bubble); padding: 10px 16px;
+    border-radius: 16px; font-size: 14px;
+  }
+  .steps {
+    background: var(--wash); border: 1px solid var(--border); border-radius: 11px;
+    padding: 10px 14px; font-size: 13px; color: var(--muted);
+  }
+  .steps div + div { border-top: 1px solid var(--border); margin-top: 6px; padding-top: 6px; }
+  .prose { font: 400 16px/1.78 "Anthropic Serif Desktop", "OpenAI Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", sans-serif; margin: 0; }
+  .prose code {
+    font-family: "Anthropic Mono Desktop", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Microsoft YaHei UI", monospace; font-size: 0.87em;
+    background: var(--code-bg); border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px;
+  }
+  pre {
+    margin: 0; padding: 14px 16px; border-radius: 10px;
+    background: var(--wash); border: 1px solid var(--border);
+    font: 13px/1.65 "Anthropic Mono Desktop", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Microsoft YaHei UI", monospace; overflow: auto;
+  }
+  .composer {
+    border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--border));
+    border-radius: 16px; padding: 14px 16px; background: var(--composer);
+    box-shadow: 0 6px 22px color-mix(in srgb, var(--accent) 12%, transparent);
+    display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 13.5px;
+  }
+  footer {
+    margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    color: var(--muted); font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><span>✦</span> Folio Studio 2.0</div>
+    <nav aria-label="配色预览">
+      <button data-pal="claude">Claude 暖白</button>
+      <button data-pal="claude-warm">Claude 暖纸</button>
+      <button data-pal="claude-dark">Claude 炭黑</button>
+      <button data-pal="obsidian-dark">黑曜石深蓝</button>
+    </nav>
+  </header>
+  <div class="grid">
+    <aside class="sidebar">
+      <div class="side-label">项目</div>
+      <div class="side-row active">为 Codex 升级 Claude Studio</div>
+      <div class="side-row">执行步骤卡片与毛玻璃</div>
+      <div class="side-row">主题回退与验收记录</div>
+    </aside>
+    <section class="stage">
+      <div class="bubble">根据 agy-claude-studio 优化美化 Codex 的界面</div>
+      <div class="steps">
+        <div>▸ 读取 <code>native.css</code> · 同步 5 套 Claude Studio 色板与毛玻璃高光</div>
+        <div>▸ 已编辑 <code>native.js</code> · 升级三页签控制室、丝滑光标与 Clawd 挂件</div>
+      </div>
+      <p class="prose">正文沿用 <strong>Anthropic Serif</strong> 阅读节奏，行内代码如 <code>--folio-accent</code> 与段落自然融合，告别生硬灰块与被裁切的双重边框。</p>
+      <pre><code><span id="removed">- border: 1px solid #f3d3c9; /* 被外层裁切 */</span>
+<span id="added">+ border: 1px solid color-mix(in srgb, #d97757 34%, var(--folio-border-2));</span></code></pre>
+      <div class="composer">
+        <span>和 Codex 一起工作…</span>
+        <span style="color:var(--accent);font-weight:600">✦ 陶土橙聚焦光晕</span>
+      </div>
+    </section>
+  </div>
+  <footer>
+    <span id="status" role="status">点击右侧按钮复制 Codex 原生导入主题串（对应亮/暗两套外观）。</span>
+    <button id="copy">复制原生导入主题</button>
+  </footer>
+</main>
+<script>
+const PALETTES = {
+  claude: {
+    canvas: '#ffffff', sidebar: '#fafafa', wash: '#f8f7f5', bubble: '#f4f2f3',
+    active: '#ebebea', border: '#e9e9e9', ink: '#161616', muted: '#70696b',
+    accent: '#d97757', composer: '#ffffff', codeBg: 'rgba(217,119,87,0.08)',
+    added: '#63984f', removed: '#e16666', exportKey: 'light'
+  },
+  'claude-warm': {
+    canvas: '#faf9f5', sidebar: '#f3f1ea', wash: '#f1eee6', bubble: '#ece8df',
+    active: '#e6e2d7', border: '#e6e2d8', ink: '#1b1917', muted: '#756e68',
+    accent: '#d97757', composer: '#ffffff', codeBg: 'rgba(217,119,87,0.09)',
+    added: '#5a8f47', removed: '#d95d5d', exportKey: 'light'
+  },
+  'claude-dark': {
+    canvas: '#191919', sidebar: '#1f1f1f', wash: '#232323', bubble: '#292929',
+    active: '#2e2e2e', border: 'rgba(255,255,255,0.10)', ink: '#fdfdfd', muted: '#9c9395',
+    accent: '#d97757', composer: '#141414', codeBg: 'rgba(255,255,255,0.08)',
+    added: '#63c59a', removed: '#ef8585', exportKey: 'dark'
+  },
+  'obsidian-dark': {
+    canvas: '#13161d', sidebar: '#11141a', wash: '#1b1e26', bubble: '#262b36',
+    active: '#262b36', border: '#23262e', ink: '#f4f9ff', muted: '#88929f',
+    accent: '#4d6bfe', composer: '#0e1117', codeBg: 'rgba(77,107,254,0.12)',
+    added: '#63c59a', removed: '#ef8585', exportKey: 'dark'
+  }
+};
+const THEMES = {
+  light: {"variant":"light","codeThemeId":"github","theme":{"surface":"#FFFFFF","ink":"#161616","accent":"#D97757","accentSource":"custom","contrast":55,"opaqueWindows":true,"fonts":{"ui":"\"Anthropic Sans Desktop\", \"OpenAI Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei UI\", sans-serif","content":"\"Anthropic Serif Desktop\", \"OpenAI Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei UI\", sans-serif","code":"\"Anthropic Mono Desktop\", ui-monospace, \"SFMono-Regular\", \"SF Mono\", Menlo, Consolas, \"Microsoft YaHei UI\", monospace"},"semanticColors":{"diffAdded":"#63984F","diffRemoved":"#E16666","skill":"#A2533B"}}},
+  dark: {"variant":"dark","codeThemeId":"github","theme":{"surface":"#191919","ink":"#FDFDFD","accent":"#D97757","accentSource":"custom","contrast":55,"opaqueWindows":true,"fonts":{"ui":"\"Anthropic Sans Desktop\", \"OpenAI Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei UI\", sans-serif","content":"\"Anthropic Serif Desktop\", \"OpenAI Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Microsoft YaHei UI\", sans-serif","code":"\"Anthropic Mono Desktop\", ui-monospace, \"SFMono-Regular\", \"SF Mono\", Menlo, Consolas, \"Microsoft YaHei UI\", monospace"},"semanticColors":{"diffAdded":"#63C59A","diffRemoved":"#EF8585","skill":"#D97757"}}}
+};
+let current = 'claude';
+function apply(id) {
+  current = id;
+  const p = PALETTES[id];
+  const r = document.body.style;
+  r.setProperty('--canvas', p.canvas);
+  r.setProperty('--sidebar', p.sidebar);
+  r.setProperty('--wash', p.wash);
+  r.setProperty('--bubble', p.bubble);
+  r.setProperty('--active', p.active);
+  r.setProperty('--border', p.border);
+  r.setProperty('--ink', p.ink);
+  r.setProperty('--muted', p.muted);
+  r.setProperty('--accent', p.accent);
+  r.setProperty('--composer', p.composer);
+  r.setProperty('--code-bg', p.codeBg);
+  document.getElementById('added').style.color = p.added;
+  document.getElementById('removed').style.color = p.removed;
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pal === id)));
+  document.getElementById('status').textContent = '当前预览：' + id + '（对应原生 ' + p.exportKey + ' 导入包）';
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => apply(b.dataset.pal));
+document.getElementById('copy').onclick = async () => {
+  const key = PALETTES[current].exportKey;
+  const payload = 'codex-theme-v1:' + JSON.stringify(THEMES[key]);
+  try {
+    await navigator.clipboard.writeText(payload);
+    document.getElementById('status').textContent = '已复制 ' + key + ' 主题串，可在 Codex 外观设置中直接导入。';
+  } catch {
+    location.href = 'plugins/folio/themes/' + key + '.txt';
+  }
+};
+apply('claude');
+</script>
+</body>
+</html>

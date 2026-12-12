@@ -1,0 +1,1364 @@
+/* ==========================================================================
+   Folio 2.0 — Claude Studio Aesthetic for Codex Desktop
+   Inspired by eosglyph/agy-claude-studio, tailored cleanly for Codex DOM.
+   Non-destructive, zero React DOM mutation, 100% reversible via folioDispose().
+   ========================================================================== */
+
+/* ── 1. Base Tokens & Typography (Anthropic Font Series + CJK Fallbacks) ─── */
+html[data-folio-active="1"] {
+  --folio-ui: "Anthropic Sans Desktop", "OpenAI Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  --folio-text: "Anthropic Serif Desktop", "OpenAI Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  --folio-mono: "Anthropic Mono Desktop", ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Microsoft YaHei UI", monospace;
+
+  /* Default: Claude Classic Light (matches agy-claude-studio `claude`) */
+  --folio-canvas: #ffffff;
+  --folio-sidebar: #fafafa;
+  --folio-rail: #f7f7f6;
+  --folio-wash: #f8f7f5;
+  --folio-surface-elevated: #ffffff;
+  --folio-composer-bg: #ffffff;
+  --folio-popover-bg: rgba(255, 255, 255, 0.92);
+  --folio-bubble: #f4f2f3;
+  --folio-row-active: #ebebea;
+  --folio-hover-wash: rgba(22, 22, 22, 0.055);
+  --folio-border-1: #e9e9e9;
+  --folio-border-2: #dedede;
+  --folio-ink: #161616;
+  --folio-ink-secondary: #504b4c;
+  --folio-muted: #70696b;
+  --folio-placeholder: #91888b;
+  --folio-accent: #d97757;
+  --folio-accent-hover: #c6613f;
+  --folio-accent-soft: #fbf0ec;
+  --folio-link: #a2533b;
+  --folio-code-bg: rgba(217, 119, 87, 0.075);
+  --folio-code-border: rgba(22, 22, 22, 0.08);
+  --folio-added: #63984f;
+  --folio-removed: #e16666;
+  --folio-scroll: rgba(185, 182, 180, 0.72);
+  --folio-scroll-hover: rgba(130, 126, 124, 0.85);
+  --folio-shadow-popover: 0 14px 36px rgba(15, 23, 42, 0.12), 0 2px 8px rgba(15, 23, 42, 0.06);
+  --folio-shadow-composer: 0 6px 22px rgba(217, 119, 87, 0.10), 0 2px 6px rgba(20, 20, 19, 0.04);
+  --folio-specular: rgba(255, 255, 255, 0.78);
+  --folio-ripple-ink: #91888b;
+  --folio-ripple-wave: #d97757;
+  --folio-col-width: 51rem;
+  --folio-is-dark: 0;
+}
+
+/* 1b. Claude Warm Paper (Anthropic signature warm cream `#FAF9F5`) */
+html[data-folio-active="1"][data-folio-palette="claude-warm"] {
+  color-scheme: light !important;
+  --folio-canvas: #faf9f5;
+  --folio-sidebar: #f3f1ea;
+  --folio-rail: #efece4;
+  --folio-wash: #f1eee6;
+  --folio-surface-elevated: #fdfcf9;
+  --folio-composer-bg: #ffffff;
+  --folio-popover-bg: rgba(252, 251, 247, 0.94);
+  --folio-bubble: #ece8df;
+  --folio-row-active: #e6e2d7;
+  --folio-hover-wash: rgba(27, 25, 23, 0.055);
+  --folio-border-1: #e6e2d8;
+  --folio-border-2: #d8d2c5;
+  --folio-ink: #1b1917;
+  --folio-ink-secondary: #4d4743;
+  --folio-muted: #756e68;
+  --folio-placeholder: #968e86;
+  --folio-accent: #d97757;
+  --folio-accent-hover: #c6613f;
+  --folio-accent-soft: #f8eae4;
+  --folio-link: #a2533b;
+  --folio-code-bg: rgba(217, 119, 87, 0.085);
+  --folio-code-border: rgba(27, 25, 23, 0.08);
+  --folio-added: #5a8f47;
+  --folio-removed: #d95d5d;
+  --folio-scroll: rgba(176, 169, 158, 0.72);
+  --folio-scroll-hover: rgba(128, 121, 112, 0.85);
+  --folio-shadow-popover: 0 14px 36px rgba(32, 24, 16, 0.12), 0 2px 8px rgba(32, 24, 16, 0.06);
+  --folio-shadow-composer: 0 6px 24px rgba(217, 119, 87, 0.11), 0 2px 6px rgba(32, 24, 16, 0.04);
+  --folio-specular: rgba(255, 255, 255, 0.85);
+  --folio-ripple-ink: #9b9288;
+  --folio-ripple-wave: #d97757;
+  --folio-is-dark: 0;
+}
+
+/* 1c. Claude Charcoal Dark (matches agy-claude-studio `claude-dark`) */
+html[data-folio-active="1"][data-folio-palette="claude-dark"] {
+  color-scheme: dark !important;
+  --folio-canvas: #191919;
+  --folio-sidebar: #1f1f1f;
+  --folio-rail: #181818;
+  --folio-wash: #232323;
+  --folio-surface-elevated: #232323;
+  --folio-composer-bg: #141414;
+  --folio-popover-bg: rgba(35, 35, 35, 0.94);
+  --folio-bubble: #292929;
+  --folio-row-active: #2e2e2e;
+  --folio-hover-wash: rgba(255, 255, 255, 0.075);
+  --folio-border-1: rgba(255, 255, 255, 0.09);
+  --folio-border-2: rgba(255, 255, 255, 0.16);
+  --folio-ink: #fdfdfd;
+  --folio-ink-secondary: #beb6b8;
+  --folio-muted: #9c9395;
+  --folio-placeholder: #776f71;
+  --folio-accent: #d97757;
+  --folio-accent-hover: #e08668;
+  --folio-accent-soft: rgba(217, 119, 87, 0.16);
+  --folio-link: #e5997d;
+  --folio-code-bg: rgba(255, 255, 255, 0.075);
+  --folio-code-border: rgba(255, 255, 255, 0.11);
+  --folio-added: #63c59a;
+  --folio-removed: #ef8585;
+  --folio-scroll: rgba(78, 78, 78, 0.85);
+  --folio-scroll-hover: rgba(120, 120, 120, 0.92);
+  --folio-shadow-popover: 0 18px 44px rgba(0, 0, 0, 0.54), 0 3px 10px rgba(0, 0, 0, 0.34);
+  --folio-shadow-composer: 0 8px 28px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.22);
+  --folio-specular: rgba(255, 255, 255, 0.10);
+  --folio-ripple-ink: #8f8688;
+  --folio-ripple-wave: #e08668;
+  --folio-is-dark: 1;
+}
+
+/* 1d. Obsidian Blue-Dark (matches agy-claude-studio `obsidian-dark`) */
+html[data-folio-active="1"][data-folio-palette="obsidian-dark"] {
+  color-scheme: dark !important;
+  --folio-canvas: #13161d;
+  --folio-sidebar: #11141a;
+  --folio-rail: #0e1117;
+  --folio-wash: #1b1e26;
+  --folio-surface-elevated: #1b1e26;
+  --folio-composer-bg: #0e1117;
+  --folio-popover-bg: rgba(27, 30, 38, 0.94);
+  --folio-bubble: #262b36;
+  --folio-row-active: #262b36;
+  --folio-hover-wash: rgba(244, 249, 255, 0.08);
+  --folio-border-1: #23262e;
+  --folio-border-2: #2c3038;
+  --folio-ink: #f4f9ff;
+  --folio-ink-secondary: #acb5c0;
+  --folio-muted: #88929f;
+  --folio-placeholder: #656e79;
+  --folio-accent: #4d6bfe;
+  --folio-accent-hover: #6a84ff;
+  --folio-accent-soft: rgba(77, 107, 254, 0.16);
+  --folio-link: #8fa4ff;
+  --folio-code-bg: rgba(77, 107, 254, 0.12);
+  --folio-code-border: rgba(244, 249, 255, 0.11);
+  --folio-added: #63c59a;
+  --folio-removed: #ef8585;
+  --folio-scroll: rgba(65, 70, 80, 0.88);
+  --folio-scroll-hover: rgba(110, 118, 132, 0.92);
+  --folio-shadow-popover: 0 20px 48px rgba(0, 0, 0, 0.56), 0 3px 10px rgba(0, 0, 0, 0.34);
+  --folio-shadow-composer: 0 10px 30px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.24);
+  --folio-specular: rgba(255, 255, 255, 0.10);
+  --folio-ripple-ink: #88929f;
+  --folio-ripple-wave: #7fa6ff;
+  --folio-is-dark: 1;
+}
+
+/* 1e. Host-following palette */
+html[data-folio-active="1"][data-folio-palette="host"] {
+  --folio-canvas: light-dark(#ffffff, #191919);
+  --folio-sidebar: light-dark(#fafafa, #1f1f1f);
+  --folio-rail: light-dark(#f7f7f6, #181818);
+  --folio-wash: light-dark(#f8f7f5, #232323);
+  --folio-surface-elevated: light-dark(#ffffff, #232323);
+  --folio-composer-bg: light-dark(#ffffff, #141414);
+  --folio-popover-bg: light-dark(rgba(255, 255, 255, 0.94), rgba(35, 35, 35, 0.94));
+  --folio-bubble: light-dark(#f4f2f3, #292929);
+  --folio-row-active: light-dark(#ebebea, #2e2e2e);
+  --folio-hover-wash: light-dark(rgba(22, 22, 22, 0.055), rgba(255, 255, 255, 0.075));
+  --folio-border-1: light-dark(#e9e9e9, rgba(255, 255, 255, 0.09));
+  --folio-border-2: light-dark(#dedede, rgba(255, 255, 255, 0.16));
+  --folio-ink: light-dark(#161616, #fdfdfd);
+  --folio-ink-secondary: light-dark(#504b4c, #beb6b8);
+  --folio-muted: light-dark(#70696b, #9c9395);
+  --folio-placeholder: light-dark(#91888b, #776f71);
+  --folio-accent: #d97757;
+  --folio-accent-hover: light-dark(#c6613f, #e08668);
+  --folio-accent-soft: light-dark(#fbf0ec, rgba(217, 119, 87, 0.16));
+  --folio-link: light-dark(#a2533b, #e5997d);
+  --folio-code-bg: light-dark(rgba(217, 119, 87, 0.075), rgba(255, 255, 255, 0.075));
+  --folio-code-border: light-dark(rgba(22, 22, 22, 0.08), rgba(255, 255, 255, 0.11));
+  --folio-added: light-dark(#63984f, #63c59a);
+  --folio-removed: light-dark(#e16666, #ef8585);
+}
+
+/* Reading width presets */
+html[data-folio-active="1"][data-folio-width="focus"] { --folio-col-width: 44rem; }
+html[data-folio-active="1"][data-folio-width="standard"] { --folio-col-width: 51rem; }
+html[data-folio-active="1"][data-folio-width="wide"] { --folio-col-width: 60rem; }
+
+/* ── 2. App Shell, Tonal Hierarchy, Selection & Custom Scrollbars ────────── */
+html[data-folio-active="1"] [data-app-shell-frame] {
+  --font-sans: var(--folio-ui) !important;
+  --default-font-family: var(--folio-ui) !important;
+  --font-ui-family: var(--folio-ui) !important;
+  --codex-content-font-family: var(--folio-text) !important;
+  --font-mono: var(--folio-mono) !important;
+  --default-mono-font-family: var(--folio-mono) !important;
+  --font-code-family: var(--folio-mono) !important;
+  --diffs-font-family: var(--folio-mono) !important;
+  --diffs-header-font-family: var(--folio-ui) !important;
+  font-family: var(--folio-ui);
+  color: var(--folio-ink);
+}
+
+html[data-folio-active="1"]:not([data-folio-palette="host"]),
+html[data-folio-active="1"]:not([data-folio-palette="host"]) [data-app-shell-frame] {
+  background-color: var(--folio-rail) !important;
+  --app-color-background-surface: var(--folio-canvas);
+  --app-color-background-surface-under: var(--folio-sidebar);
+  --app-shell-sidebar-docked-background: var(--folio-sidebar);
+  --app-shell-sidebar-divider: var(--folio-border-1);
+  --app-shell-sidebar-popover-background: var(--folio-surface-elevated);
+  --app-shell-sidebar-popover-border: var(--folio-border-2);
+  --chat-background-color: var(--folio-canvas);
+  --codex-base-surface: var(--folio-canvas);
+  --color-surface: var(--folio-canvas);
+  --color-surface-canvas: var(--folio-canvas);
+  --color-surface-card: var(--folio-surface-elevated);
+  --color-surface-elevated: var(--folio-surface-elevated);
+  --color-surface-elevated-secondary: var(--folio-wash);
+  --color-surface-secondary: var(--folio-wash);
+  --color-surface-tertiary: var(--folio-canvas);
+  --color-background-composer-surface: var(--folio-composer-bg);
+  --color-background-composer-action-bar: var(--folio-wash);
+  --color-background-primary-soft: var(--folio-wash);
+  --color-background-primary-soft-alpha: var(--folio-wash);
+  --color-background-primary-soft-hover: var(--folio-hover-wash);
+  --color-background-primary-ghost-hover: var(--folio-hover-wash);
+  --color-background-user-message: var(--folio-bubble);
+  --color-token-bg-primary: var(--folio-wash);
+  --color-token-bg-secondary: var(--folio-wash);
+  --color-token-bg-tertiary: var(--folio-wash);
+  --color-token-diff-surface: var(--folio-wash);
+  --color-token-main-surface-primary: var(--folio-canvas);
+  --color-token-border-default: var(--folio-border-1);
+  --color-token-input-border: var(--folio-border-2);
+  --color-token-interactive-bg-secondary-selected: var(--folio-row-active);
+  --color-token-text-code-block-background: var(--folio-code-bg);
+  --color-token-text-link-foreground: var(--folio-accent);
+  --color-text: var(--folio-ink);
+  --color-text-primary: var(--folio-ink);
+  --color-text-primary-ghost: var(--folio-ink);
+  --color-text-primary-ghost-hover: var(--folio-ink);
+  --color-text-primary-outline: var(--folio-ink);
+  --color-text-primary-outline-hover: var(--folio-ink);
+  --color-text-primary-soft: var(--folio-ink);
+  --color-text-primary-surface: var(--folio-ink);
+  --color-text-user-message: var(--folio-ink);
+  --color-text-secondary: var(--folio-ink-secondary);
+  --color-text-secondary-solid: var(--folio-ink-secondary);
+  --color-text-secondary-ghost: var(--folio-muted);
+  --color-text-secondary-ghost-hover: var(--folio-ink);
+  --color-text-secondary-outline: var(--folio-ink-secondary);
+  --color-text-secondary-soft: var(--folio-ink-secondary);
+  --color-text-tertiary: var(--folio-muted);
+  --color-token-text-primary: var(--folio-ink);
+  --color-token-text-secondary: var(--folio-ink-secondary);
+  --color-token-text-tertiary: var(--folio-muted);
+  --app-color-text-foreground: var(--folio-ink);
+  --app-color-text-foreground-secondary: var(--folio-ink-secondary);
+  --app-color-text-foreground-tertiary: var(--folio-muted);
+  --app-color-text-button-secondary: var(--folio-ink);
+  --app-color-text-button-tertiary: var(--folio-muted);
+  --app-color-text-accent: var(--folio-accent);
+  --app-color-icon-accent: var(--folio-accent);
+  --color-text-accent: var(--folio-link);
+  --color-ring-info-outline: var(--folio-accent);
+  --color-ring-caution-outline: var(--folio-accent);
+  --checkbox-checked-background-color: var(--folio-accent);
+  --user-message-background-color: var(--folio-bubble);
+  --user-message-text-color: var(--folio-ink);
+  --wb-surface-primary: var(--folio-canvas);
+  --wb-surface-secondary: var(--folio-wash);
+  --wb-text-primary: var(--folio-ink);
+  --wb-text-secondary: var(--folio-ink-secondary);
+  --color-background-primary-solid: var(--folio-ink);
+  --color-text-primary-solid: var(--folio-canvas);
+  --color-codex-terminal-background: var(--folio-composer-bg);
+  --color-codex-terminal-foreground: var(--folio-ink);
+}
+
+html[data-folio-active="1"] ::selection {
+  background: color-mix(in srgb, var(--folio-accent) 24%, transparent);
+}
+
+/* Top application menu bar & subtle shell framing */
+html[data-folio-active="1"]:not([data-folio-palette="host"]) [data-app-shell-frame] > div:has(> button),
+html[data-folio-active="1"]:not([data-folio-palette="host"]) [data-app-navigation-rail="true"] {
+  background-color: var(--folio-rail) !important;
+}
+
+/* Main conversation card surface + titlebar */
+html[data-folio-active="1"]:not([data-folio-palette="host"]) [data-app-shell-frame] [data-includes-composer],
+html[data-folio-active="1"]:not([data-folio-palette="host"]) [data-app-shell-frame] [data-app-shell-surface-backing],
+html[data-folio-active="1"]:not([data-folio-palette="host"]) [data-app-shell-frame] [data-app-shell-titlebar] {
+  background-color: var(--folio-canvas) !important;
+  color: var(--folio-ink);
+}
+
+html[data-folio-active="1"]:not([data-folio-palette="host"]) [data-app-shell-surface-backing] {
+  border-inline-start: 1px solid var(--folio-border-1) !important;
+}
+
+/* Clean thin rounded scrollbars scoped to scroll containers */
+html[data-folio-active="1"] ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+html[data-folio-active="1"] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+html[data-folio-active="1"] ::-webkit-scrollbar-thumb {
+  background: var(--folio-scroll);
+  border-radius: 9999px;
+}
+html[data-folio-active="1"] ::-webkit-scrollbar-thumb:hover {
+  background: var(--folio-scroll-hover);
+}
+
+/* ── 3. Left Sidebar Refinement (Subtle Separation + Terracotta Active Bar) ─ */
+html[data-folio-active="1"] [data-app-shell-sidebar-open="true"] [data-app-shell-left-panel-appearance] {
+  max-width: clamp(224px, 23vw, 296px);
+}
+
+html[data-folio-active="1"] [data-app-shell-sidebar-open="true"][style*="--folio-sidebar-width"] :is([data-app-shell-surface-backing], [data-app-shell-titlebar])[style*="inset-inline-start"] {
+  inset-inline-start: var(--folio-sidebar-width) !important;
+}
+
+html[data-folio-active="1"] [data-app-shell-left-panel-appearance] div[style*="min-width"]:has([data-sidebar-navigation-root]) {
+  min-width: 0 !important;
+  width: 100% !important;
+}
+
+html[data-folio-active="1"]:not([data-folio-palette="host"]) [data-app-shell-left-panel-appearance],
+html[data-folio-active="1"]:not([data-folio-palette="host"]) [data-slate-sidebar-content],
+html[data-folio-active="1"]:not([data-folio-palette="host"]) [data-sidebar-navigation-root] {
+  background-color: var(--folio-sidebar) !important;
+  color: var(--folio-ink);
+}
+
+/* Project & thread rows */
+html[data-folio-active="1"] [data-app-action-sidebar-project-row] {
+  border-radius: 7px !important;
+  font: 500 13px/1.45 var(--folio-ui) !important;
+  color: var(--folio-ink-secondary);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+html[data-folio-active="1"] [data-app-action-sidebar-project-row]:hover {
+  background: var(--folio-hover-wash) !important;
+  color: var(--folio-ink) !important;
+}
+
+html[data-folio-active="1"] [data-app-action-sidebar-thread-row] {
+  border-radius: 7px !important;
+  font: 400 13.5px/1.45 var(--folio-ui) !important;
+  color: var(--folio-ink-secondary);
+  transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+}
+
+html[data-folio-active="1"] [data-app-action-sidebar-thread-row]:hover {
+  background: var(--folio-hover-wash) !important;
+  color: var(--folio-ink) !important;
+}
+
+html[data-folio-active="1"] [data-app-action-sidebar-thread-row]:is([aria-current="page"], [data-app-action-sidebar-thread-active="true"], [data-app-action-sidebar-thread-selected="true"]) {
+  background: var(--folio-row-active) !important;
+  color: var(--folio-ink) !important;
+  font-weight: 500 !important;
+  box-shadow: inset 2.5px 0 0 var(--folio-accent) !important;
+}
+
+/* Active icon in far-left navigation rail */
+html[data-folio-active="1"] [data-app-navigation-rail="true"] button[aria-current="page"],
+html[data-folio-active="1"] [data-app-navigation-rail="true"] a[aria-current="page"] {
+  color: var(--folio-accent) !important;
+  background: var(--folio-accent-soft) !important;
+  border-radius: 9px !important;
+}
+
+/* ── 4. Reading Column, Assistant Prose, User Bubble & Markdown Polish ───── */
+html[data-folio-active="1"] [data-request-input-activity-root] {
+  --thread-content-responsive-max-width: min(100%, var(--folio-col-width)) !important;
+}
+
+html[data-folio-active="1"] [data-app-shell-frame] :is(code, pre, kbd, samp, .font-mono) {
+  font-family: var(--folio-mono) !important;
+}
+
+/* Assistant response typography across all turns (Anthropic Serif editorial rhythm) */
+html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) :is(p, li, blockquote) {
+  font: 400 16px/1.78 var(--folio-text) !important;
+  color: var(--folio-ink);
+}
+
+html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) :is(h1, h2, h3, h4) {
+  font-family: var(--folio-text) !important;
+  color: var(--folio-ink);
+  line-height: 1.38;
+  letter-spacing: -0.01em;
+}
+
+/* Refined inline code chips — harmonious warm pill across every assistant message */
+html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) :not(pre) > code {
+  background: var(--folio-code-bg) !important;
+  border: 1px solid var(--folio-code-border) !important;
+  border-radius: 5px !important;
+  padding: 0.08em 0.38em !important;
+  font-size: 0.87em !important;
+  color: var(--folio-ink) !important;
+}
+
+/* Code blocks */
+html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) pre {
+  background: var(--folio-wash) !important;
+  border: 1px solid var(--folio-border-1) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+/* Blockquotes with signature terracotta vertical accent */
+html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) blockquote {
+  border-inline-start: 2.5px solid var(--folio-accent) !important;
+  background: color-mix(in srgb, var(--folio-accent) 4%, transparent);
+  border-radius: 0 8px 8px 0;
+  padding: 6px 14px;
+  color: var(--folio-ink-secondary);
+}
+
+/* Rounded Markdown tables (preserving horizontal scroll wrapper) */
+html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  border: 1px solid var(--folio-border-1) !important;
+  border-radius: 10px !important;
+}
+html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) table thead th {
+  background: var(--folio-wash) !important;
+  font-family: var(--folio-ui) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: var(--folio-ink-secondary) !important;
+  border-bottom: 1px solid var(--folio-border-1) !important;
+}
+html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) table thead tr:first-child > :first-child { border-top-left-radius: 9px; }
+html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) table thead tr:first-child > :last-child { border-top-right-radius: 9px; }
+html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) table tbody tr:last-child > :first-child { border-bottom-left-radius: 9px; }
+html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) table tbody tr:last-child > :last-child { border-bottom-right-radius: 9px; }
+
+/* Editorial links */
+html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) a {
+  color: var(--folio-link) !important;
+  text-decoration-color: color-mix(in srgb, var(--folio-link) 45%, transparent) !important;
+  text-underline-offset: 3px;
+  transition: color 120ms ease;
+}
+html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) a:hover {
+  color: var(--folio-accent) !important;
+}
+
+/* User message bubble */
+html[data-folio-active="1"] [data-user-message-bubble] {
+  font-family: var(--folio-ui) !important;
+  background: var(--folio-bubble) !important;
+  color: var(--folio-ink) !important;
+  border: 1px solid transparent !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  transition: box-shadow 200ms ease, outline-color 200ms ease;
+}
+
+html[data-folio-active="1"][data-folio-glass="on"] [data-user-message-bubble] {
+  border-color: color-mix(in srgb, var(--folio-border-2) 55%, transparent) !important;
+  box-shadow:
+    0 3px 14px color-mix(in srgb, var(--folio-accent) 7%, rgba(0, 0, 0, 0.06)),
+    inset 0 1px 0 var(--folio-specular) !important;
+}
+
+/* Flash highlight when jumping from Studio TOC */
+@keyframes folio-jump-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--folio-accent) 48%, transparent); }
+  35% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--folio-accent) 28%, transparent); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+html[data-folio-active="1"] [data-folio-jump-flash="1"] {
+  animation: folio-jump-pulse 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── 5. Execution Steps & File Diff Cards (`card` / `guide` / `off`) ─────── */
+html[data-folio-active="1"] [data-turn-disclosure-button] {
+  color: var(--folio-muted) !important;
+  font: 400 13px/1.6 var(--folio-ui) !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  padding: 4px 8px !important;
+  margin-inline-start: -8px;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+html[data-folio-active="1"] [data-turn-disclosure-button]:hover {
+  background: var(--folio-hover-wash) !important;
+  color: var(--folio-ink) !important;
+}
+
+html[data-folio-active="1"] [data-turn-disclosure-button][aria-expanded="true"] {
+  color: var(--folio-ink-secondary) !important;
+}
+
+/* Lightweight count pill via ::after (zero React DOM mutation) */
+html[data-folio-active="1"]:not([data-folio-steps="off"]) [data-turn-disclosure-button][data-folio-step-hint]::after {
+  content: attr(data-folio-step-hint);
+  margin-inline-start: 6px;
+  font-size: 11.5px;
+  color: var(--folio-accent);
+  opacity: 0.82;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Step mode: Claude Code rounded card */
+html[data-folio-active="1"][data-folio-steps="card"] [data-folio-step-group="1"] {
+  margin: 6px 0 10px 0 !important;
+  padding: 6px 12px !important;
+  background: var(--folio-wash) !important;
+  border: 1px solid var(--folio-border-1) !important;
+  border-radius: 11px !important;
+}
+
+html[data-folio-active="1"][data-folio-steps="card"] [data-folio-step-group="1"] > [data-transcript-key] {
+  padding-block: 6px;
+  font: 400 13.5px/1.55 var(--folio-ui);
+  color: var(--folio-muted);
+}
+
+html[data-folio-active="1"][data-folio-steps="card"] [data-folio-step-group="1"] > [data-transcript-key] + [data-transcript-key] {
+  border-top: 1px solid color-mix(in srgb, var(--folio-border-1) 80%, transparent);
+}
+
+/* Step mode: subtle vertical guide line */
+html[data-folio-active="1"][data-folio-steps="guide"] [data-folio-step-group="1"] {
+  margin: 4px 0 8px 6px !important;
+  padding: 2px 0 2px 14px !important;
+  border-inline-start: 1.5px solid color-mix(in srgb, var(--folio-accent) 32%, var(--folio-border-2)) !important;
+}
+
+html[data-folio-active="1"][data-folio-steps="guide"] [data-folio-step-group="1"] > [data-transcript-key] {
+  padding-block: 4px;
+  font: 400 13.5px/1.55 var(--folio-ui);
+  color: var(--folio-muted);
+}
+
+/* Wireframe step icons (non-invasive ::before) */
+html[data-folio-active="1"]:not([data-folio-steps="off"]) [data-folio-step-icon] {
+  position: relative;
+}
+html[data-folio-active="1"]:not([data-folio-steps="off"]) [data-folio-step-icon="cmd"]::before,
+html[data-folio-active="1"]:not([data-folio-steps="off"]) [data-folio-step-icon="edit"]::before {
+  content: "";
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  vertical-align: -2px;
+  margin-inline-end: 6px;
+  background-color: var(--folio-accent);
+  opacity: 0.72;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: 13px 13px;
+  mask-size: 13px 13px;
+}
+html[data-folio-active="1"]:not([data-folio-steps="off"]) [data-folio-step-icon="cmd"]::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='3' width='12' height='10' rx='2'/%3E%3Cpath d='M5 6.5l2 1.5-2 1.5M8.5 9.8h2.5'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='3' width='12' height='10' rx='2'/%3E%3Cpath d='M5 6.5l2 1.5-2 1.5M8.5 9.8h2.5'/%3E%3C/svg%3E");
+}
+html[data-folio-active="1"]:not([data-folio-steps="off"]) [data-folio-step-icon="edit"]::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.8 2.8l2.4 2.4-7.2 7.2-3 .6.6-3 7.2-7.2Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.8 2.8l2.4 2.4-7.2 7.2-3 .6.6-3 7.2-7.2Z'/%3E%3C/svg%3E");
+}
+
+/* Clean file diff cards — zero double borders or heavy drop shadows */
+html[data-folio-active="1"] [data-transcript-key] > div:has(> [class~="group/turn-diff-header"]) {
+  background: var(--folio-wash) !important;
+  border: 1px solid var(--folio-border-1) !important;
+  border-radius: 11px !important;
+  box-shadow: none !important;
+}
+html[data-folio-active="1"] [class~="group/turn-diff-header"] + .border-t {
+  border-top: 0 !important;
+}
+html[data-folio-active="1"] [data-app-shell-frame] .text-codex-git-added {
+  color: var(--folio-added) !important;
+}
+html[data-folio-active="1"] [data-app-shell-frame] .text-codex-git-removed {
+  color: var(--folio-removed) !important;
+}
+
+/* ── 6. Frosted Glass Composer Capsule (Fixes 1.4.2 Clipping Completely!) ── */
+/* Anchor wrapper allows pixel crab to sit cleanly above the composer top-right edge */
+html[data-folio-active="1"] [data-folio-composer-anchor="1"] {
+  position: relative !important;
+  overflow: visible !important;
+}
+
+/* Style the OUTER composer surface card instead of the clipped inner body */
+html[data-folio-active="1"] [data-folio-composer-card="1"] {
+  border-radius: 18px !important;
+  background: var(--folio-composer-bg) !important;
+  border: 1px solid color-mix(in srgb, var(--folio-accent) 28%, var(--folio-border-2)) !important;
+  box-shadow: var(--folio-shadow-composer) !important;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease !important;
+}
+
+html[data-folio-active="1"][data-folio-glass="on"] [data-folio-composer-card="1"] {
+  background: color-mix(in srgb, var(--folio-composer-bg) 82%, transparent) !important;
+  backdrop-filter: blur(18px) saturate(1.22) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.22) !important;
+  border: 1px solid color-mix(in srgb, var(--folio-accent) 34%, var(--folio-border-2)) !important;
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--folio-accent) 9%, transparent),
+    var(--folio-shadow-composer),
+    inset 0 1px 0 var(--folio-specular) !important;
+}
+
+html[data-folio-active="1"] [data-folio-composer-card="1"]:focus-within {
+  border-color: color-mix(in srgb, var(--folio-accent) 68%, transparent) !important;
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--folio-accent) 16%, transparent),
+    0 10px 28px color-mix(in srgb, var(--folio-accent) 14%, rgba(0, 0, 0, 0.08)),
+    inset 0 1px 0 var(--folio-specular) !important;
+}
+
+/* Strip inner clipped body border so there is NEVER a double or clipped hairline */
+html[data-folio-active="1"] [data-folio-composer-card="1"] [data-composer-body] {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border-radius: 17px !important;
+}
+
+html[data-folio-active="1"] [data-codex-composer] {
+  font-family: var(--folio-ui) !important;
+  line-height: 1.65 !important;
+  color: var(--folio-ink) !important;
+  caret-color: var(--folio-accent);
+}
+
+/* Send button accent polish when enabled */
+html[data-folio-active="1"] [data-folio-composer-card="1"] button[aria-label="发送"]:not([aria-disabled="true"]):not(:disabled),
+html[data-folio-active="1"] [data-folio-composer-card="1"] button[aria-label="Send"]:not([aria-disabled="true"]):not(:disabled) {
+  background: var(--folio-accent) !important;
+  color: #ffffff !important;
+  transition: transform 120ms ease, background-color 120ms ease !important;
+}
+html[data-folio-active="1"] [data-folio-composer-card="1"] button[aria-label="发送"]:not([aria-disabled="true"]):not(:disabled):hover,
+html[data-folio-active="1"] [data-folio-composer-card="1"] button[aria-label="Send"]:not([aria-disabled="true"]):not(:disabled):hover {
+  background: var(--folio-accent-hover) !important;
+  transform: scale(1.04);
+}
+
+/* Scroll-to-bottom floating button glass polish */
+html[data-folio-active="1"][data-folio-glass="on"] button[aria-label="滚动到底部"] > span,
+html[data-folio-active="1"][data-folio-glass="on"] button[aria-label*="Scroll to bottom" i] > span {
+  background: var(--folio-popover-bg) !important;
+  border-color: var(--folio-border-2) !important;
+  backdrop-filter: blur(14px) saturate(1.2) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.2) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12), inset 0 1px 0 var(--folio-specular) !important;
+}
+
+/* ── 7. Home / Empty New Chat Polish & Interactive ASCII Ripple ──────────── */
+html[data-folio-active="1"] [data-folio-home-surface="1"] {
+  position: relative !important;
+  isolation: isolate;
+}
+
+.folio-ripple-host {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.72;
+}
+.folio-ripple-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+html[data-folio-active="1"] [data-folio-home-surface="1"] > :not(.folio-ripple-host) {
+  position: relative;
+  z-index: 1;
+}
+
+html[data-folio-active="1"] [data-folio-home-heading="1"] {
+  font-family: var(--folio-text) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.015em !important;
+  color: var(--folio-ink) !important;
+}
+
+html[data-folio-active="1"] [data-folio-home-mark="1"] {
+  color: var(--folio-accent) !important;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-folio-active="1"] [data-folio-home-mark="1"]:hover {
+  transform: scale(1.06);
+}
+
+/* ── 8. Smooth Gliding Terracotta Typing Caret ───────────────────────────── */
+html[data-folio-active="1"][data-folio-caret="on"] [data-codex-composer][data-folio-caret-active="1"] {
+  caret-color: transparent !important;
+}
+
+.folio-smooth-caret {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 20px;
+  border-radius: 1.5px;
+  background: var(--folio-accent, #d97757);
+  box-shadow: 0 0 7px color-mix(in srgb, var(--folio-accent, #d97757) 58%, transparent);
+  pointer-events: none;
+  z-index: 2147483000;
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform;
+  transition: transform 55ms cubic-bezier(0.22, 1, 0.36, 1), opacity 75ms ease;
+}
+
+.folio-smooth-caret[data-visible="1"] {
+  opacity: 1;
+  visibility: visible;
+  animation: folio-caret-blink 1.05s step-end infinite;
+}
+
+.folio-smooth-caret[data-visible="1"][data-typing="1"] {
+  animation: none;
+  opacity: 1;
+}
+
+@keyframes folio-caret-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* ── 9. Authentic 19-State Pixel Crab Mascot (Claude Code Clawd) ─────────── */
+.folio-crab {
+  position: absolute;
+  right: 92px;
+  bottom: calc(100% - 1px);
+  z-index: 25;
+  width: 104px;
+  height: 72px;
+  pointer-events: none;
+  user-select: none;
+  contain: layout style;
+  transition: opacity 140ms ease, transform 160ms ease, right 180ms ease, left 180ms ease;
+}
+
+html[data-folio-mascot-pos="right"] .folio-crab {
+  right: 8px;
+  left: auto;
+}
+
+html[data-folio-mascot-pos="avoid"] .folio-crab {
+  right: 92px;
+  left: auto;
+}
+
+html[data-folio-mascot-pos="left"] .folio-crab {
+  left: -32px;
+  right: auto;
+}
+
+.folio-crab:not([data-ready]) {
+  visibility: hidden;
+}
+
+html[data-folio-mascot="off"] .folio-crab {
+  display: none !important;
+}
+
+.folio-crab[data-tucked="1"] {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translateY(4px);
+}
+
+.folio-crab-sprite {
+  position: absolute;
+  left: calc(var(--folio-mascot-x, 0) * 2px);
+  top: calc(var(--folio-mascot-y, 0) * 2px);
+  width: calc(var(--folio-mascot-w, 0) * 2px);
+  height: calc(var(--folio-mascot-h, 0) * 2px);
+  overflow: hidden;
+  contain: strict;
+}
+
+.folio-crab-strip {
+  position: relative;
+  display: block;
+  width: calc(var(--folio-mascot-cell-w, 0) * var(--folio-mascot-columns, 8) * 2px);
+  height: calc(var(--folio-mascot-strip-h, 0) * 2px);
+  background-image: var(--folio-mascot-sheet, none);
+  background-repeat: no-repeat;
+  background-size: calc(var(--folio-mascot-cell-w, 0) * var(--folio-mascot-columns, 8) * 2px) auto;
+  image-rendering: pixelated;
+  will-change: transform;
+}
+
+.folio-crab-strip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--folio-muted, #88929f);
+  -webkit-mask: var(--folio-crab-ink, none) no-repeat 0 0 / 100% 100%;
+  mask: var(--folio-crab-ink, none) no-repeat 0 0 / 100% 100%;
+  image-rendering: pixelated;
+}
+
+.folio-crab-hit {
+  position: absolute;
+  left: 48px;
+  top: 40px;
+  width: 48px;
+  height: 32px;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+
+.folio-crab-hit:active {
+  cursor: grabbing;
+}
+
+/* ── 10. Folio Studio Control Room (#folio-dock & Floating/Pinned Drawer) ── */
+#folio-dock {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin-inline: 2px;
+  pointer-events: auto;
+  color: var(--folio-ink);
+  font: 13px/1.5 var(--folio-ui);
+  -webkit-app-region: no-drag;
+  z-index: 60;
+}
+
+#folio-dock > .folio-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--folio-accent) 24%, transparent);
+  background: var(--folio-accent-soft);
+  color: var(--folio-accent);
+  font: 500 12px/1 var(--folio-ui);
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, transform 100ms ease;
+}
+
+#folio-dock > .folio-toggle:hover {
+  background: color-mix(in srgb, var(--folio-accent) 18%, transparent);
+  border-color: color-mix(in srgb, var(--folio-accent) 42%, transparent);
+}
+
+#folio-dock > .folio-toggle:active {
+  transform: scale(0.96);
+}
+
+#folio-dock > .folio-toggle:focus-visible {
+  outline: 2px solid var(--folio-accent);
+  outline-offset: 1px;
+}
+
+#folio-dock > .folio-toggle .folio-star {
+  font-size: 13px;
+  line-height: 1;
+}
+
+/* Studio Drawer (fixed right-aligned panel, frosted glass, flat Claude aesthetic) */
+#folio-studio-drawer {
+  position: fixed;
+  top: 94px;
+  right: 12px;
+  width: min(312px, calc(100vw - 24px));
+  max-height: calc(100vh - 112px);
+  display: flex;
+  flex-direction: column;
+  z-index: 2147482900;
+  color: var(--folio-ink);
+  font: 13px/1.5 var(--folio-ui);
+  background: var(--folio-popover-bg);
+  border: 1px solid var(--folio-border-2);
+  border-radius: 14px;
+  box-shadow: var(--folio-shadow-popover);
+  overflow: hidden;
+  -webkit-app-region: no-drag;
+  animation: folio-drawer-in 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html[data-folio-glass="on"] #folio-studio-drawer {
+  backdrop-filter: blur(20px) saturate(1.25);
+  -webkit-backdrop-filter: blur(20px) saturate(1.25);
+  box-shadow: var(--folio-shadow-popover), inset 0 1px 0 var(--folio-specular);
+}
+
+#folio-studio-drawer[data-pinned="1"] {
+  top: 90px;
+  right: 10px;
+  bottom: 12px;
+  max-height: none;
+}
+
+/* Subtle right padding clearance on wide viewports when Studio drawer is pinned */
+@media (min-width: 1100px) {
+  html[data-folio-active="1"][data-folio-drawer-pinned="1"] [data-includes-composer] {
+    padding-inline-end: 326px !important;
+  }
+}
+
+@keyframes folio-drawer-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.folio-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 12px 9px 14px;
+  border-bottom: 1px solid var(--folio-border-1);
+  flex-shrink: 0;
+}
+
+.folio-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 600 13.5px/1.2 var(--folio-ui);
+  color: var(--folio-ink);
+}
+
+.folio-brand-mark {
+  color: var(--folio-accent);
+  font-size: 14px;
+}
+
+.folio-brand-ver {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--folio-muted);
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--folio-hover-wash);
+}
+
+.folio-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.folio-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--folio-muted);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.folio-icon-btn:hover {
+  background: var(--folio-hover-wash);
+  color: var(--folio-ink);
+}
+
+.folio-icon-btn[aria-pressed="true"] {
+  color: var(--folio-accent);
+  background: var(--folio-accent-soft);
+}
+
+/* Flat hairline tabs */
+.folio-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--folio-border-1);
+  flex-shrink: 0;
+}
+
+.folio-tab {
+  height: 28px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--folio-muted);
+  font: 500 12.5px/1 var(--folio-ui);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.folio-tab:hover {
+  background: var(--folio-hover-wash);
+  color: var(--folio-ink);
+}
+
+.folio-tab[aria-selected="true"] {
+  background: var(--folio-accent-soft);
+  color: var(--folio-accent);
+  font-weight: 600;
+}
+
+/* Scrollable body */
+.folio-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 10px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.folio-stat-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--folio-wash);
+  color: var(--folio-ink-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.folio-stat-strip strong {
+  color: var(--folio-accent);
+  font-weight: 600;
+}
+
+.folio-btn-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.folio-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--folio-border-1);
+  background: transparent;
+  color: var(--folio-ink);
+  font: 500 12px/1 var(--folio-ui);
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.folio-btn:hover:not(:disabled) {
+  background: var(--folio-hover-wash);
+  border-color: var(--folio-border-2);
+}
+
+.folio-btn.is-primary {
+  background: var(--folio-accent);
+  border-color: var(--folio-accent);
+  color: #ffffff;
+}
+
+.folio-btn.is-primary:hover:not(:disabled) {
+  background: var(--folio-accent-hover);
+  border-color: var(--folio-accent-hover);
+}
+
+.folio-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.folio-section-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--folio-muted);
+  text-transform: uppercase;
+  margin: 2px 0 -4px;
+}
+
+/* TOC list */
+.folio-toc {
+  list-style: none;
+  margin: 0;
+  padding: 6px 0 0;
+  border-top: 1px solid var(--folio-border-1);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.folio-toc-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--folio-ink);
+  font: 400 12.5px/1.35 var(--folio-ui);
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.folio-toc-item:hover {
+  background: var(--folio-hover-wash);
+}
+
+.folio-toc-num {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: var(--folio-accent-soft);
+  color: var(--folio-accent);
+  font: 600 10.5px/18px var(--folio-mono);
+  text-align: center;
+}
+
+.folio-toc-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folio-empty {
+  padding: 16px 8px;
+  text-align: center;
+  color: var(--folio-muted);
+  font-size: 12px;
+}
+
+/* Preset items */
+.folio-preset-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--folio-border-1);
+}
+
+.folio-preset-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 9px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--folio-border-1);
+  background: transparent;
+  color: var(--folio-ink);
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.folio-preset-btn:hover:not(:disabled) {
+  background: var(--folio-hover-wash);
+}
+
+.folio-preset-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.folio-preset-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 500 12.5px/1.3 var(--folio-ui);
+}
+
+.folio-preset-tag {
+  font: 500 10.5px/1 var(--folio-mono);
+  color: var(--folio-accent);
+}
+
+.folio-preset-desc {
+  font-size: 11.5px;
+  color: var(--folio-muted);
+}
+
+/* Settings controls */
+.folio-swatches {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.folio-swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 2px;
+  border-radius: 8px;
+  border: 1px solid var(--folio-border-1);
+  background: transparent;
+  color: var(--folio-ink-secondary);
+  font: 500 11px/1.1 var(--folio-ui);
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.folio-swatch:hover {
+  background: var(--folio-hover-wash);
+}
+
+.folio-swatch[aria-pressed="true"] {
+  border-color: var(--folio-accent);
+  background: var(--folio-accent-soft);
+  color: var(--folio-accent);
+}
+
+.folio-swatch-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--folio-border-2);
+  box-shadow: inset 0 0 0 3px var(--swatch-ring, transparent);
+}
+
+.folio-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--folio-border-1);
+}
+
+.folio-setting-name {
+  font: 500 12.5px/1.3 var(--folio-ui);
+  color: var(--folio-ink);
+}
+
+.folio-setting-sub {
+  font-size: 11px;
+  color: var(--folio-muted);
+}
+
+.folio-switch {
+  position: relative;
+  width: 34px;
+  height: 19px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--folio-border-2);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 150ms ease;
+}
+
+.folio-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.folio-switch[aria-checked="true"] {
+  background: var(--folio-accent);
+}
+
+.folio-switch[aria-checked="true"]::after {
+  transform: translateX(15px);
+}
+
+.folio-seg {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--folio-wash);
+  border: 1px solid var(--folio-border-1);
+}
+
+.folio-seg button {
+  border: 0;
+  border-radius: 6px;
+  padding: 4px 8px;
+  background: transparent;
+  color: var(--folio-muted);
+  font: 500 11.5px/1 var(--folio-ui);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.folio-seg button[aria-pressed="true"] {
+  background: var(--folio-surface-elevated);
+  color: var(--folio-accent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* Floating glass pill toast */
+.folio-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%) translateY(8px);
+  z-index: 2147483100;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--folio-popover-bg);
+  color: var(--folio-ink);
+  border: 1px solid var(--folio-border-2);
+  font: 500 12.5px/1.3 var(--folio-ui);
+  box-shadow: var(--folio-shadow-popover);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.folio-toast[data-show="1"] {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .folio-crab-svg,
+  .folio-smooth-caret,
+  #folio-studio-drawer {
+    animation: none !important;
+    transition: none !important;
+  }
+}

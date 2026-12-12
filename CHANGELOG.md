@@ -1,0 +1,29 @@
+# Changelog
+
+## 2.1.2 (2026-12-12)
+- **零外部依赖**：`plugins/folio/attach.py` 新增纯 Python 标准库 RFC 6455 本地回环 WebSocket 客户端回退（`_StdlibWS`），无需 `pip install websocket-client` 即可运行。
+- **完全可移植打包**：`Native.ps1` 与 `attach.py` 自动探测系统 Python 3 并自适应运行状态目录（`FOLIO_STATE_DIR` → `D:\CodexProgress` → `%LOCALAPPDATA%\CodexFolio`），清除本机硬编码路径。
+- **一键安装/卸载**：新增 `Install.cmd`、`Uninstall.cmd` 及 `Native.ps1 -Install / -Uninstall`。
+
+## 2.1.1 (2026-12-12)
+- **修复 MSIX 商店更新后弹窗**：检测到 `windows-updates\*.source.json` 30 秒内处于更新交接期时自动等待 `2.2s` 再接管，常规冷启动增加 `180ms` 激活宽限，`_launch_cdp_codex` 增加 4 次别名热切换重试。
+
+## 2.1.0 (2026-12-12)
+- **全入口通用无缝接管**：`attach.py --daemon` 内置纯 Win32 API（`EnumProcesses` + `NtQueryInformationProcess`）冷启动交接，任务栏原版图标、开始菜单与 `codex://` 均可直接生效，任务栏不再出现双图标。
+- **首帧预渲染挂载**：等待 `location.origin === 'app://-' && document.head && document.body` 即在约 `19ms` 内预注入样式与观察器，消除 6 秒延迟弹入。
+- **小螃蟹避让角标**：新增小螃蟹位置开关（`避让白龙` / `右肩` / `左肩`），默认避让右下角白龙等挂件。
+
+## 2.0.5 (2026-12-12)
+- 新增零空闲 CPU 常驻守护模式 `--daemon`（`Local\CodexFolioDaemon` 单实例互斥与死端口签名缓存）与 12 秒冷启动首次 WS 容错。
+
+## 2.0.4 (2026-12-12)
+- 重构 `Native.ps1`：新增 `Local\CodexFolioLauncher` 并发互斥锁、Win32 桌面窗口检测与幽灵进程自愈、窗口恢复前置与日志记录；`attach.py` 守护 PID 记录改为 `PID:CreationTime` 防止 PID 复用误杀。
+
+## 2.0.3 (2026-12-12)
+- 接入 MIT 开源的原版 19 态 Claude Code Clawd 像素精灵表与状态机（`crab-assets.js` + `mascot-core.js`），并新增 `THIRD-PARTY-NOTICES.md` 许可归属声明。
+
+## 2.0.2 (2026-12-12)
+- 修正字体回退栈：保留 Anthropic Sans/Serif/Mono Desktop 用于英文与代码，中文恢复 Codex 原生无衬线字体（移除 `SimSun`）。
+
+## 2.0.0 (2026-12-12)
+- 全面升级为 **Folio Studio**：5 套实时色板、毛玻璃输入框、三页签控制室（对话 / 快捷 / 设置，兼容新聊天页与会话页）、执行步骤卡片/引导线、60fps 陶土橙丝滑光标与新聊天页点阵波纹，原生对接正式主 Codex（兼容 `26.1209+` 无左侧窄图标栏布局）。
