@@ -7,6 +7,7 @@
   const STORAGE_KEY = 'folio.studio.prefs.v2';
   const DEFAULT_PREFS = {
     palette: 'claude',
+    fontStyle: 'sans',
     glass: true,
     steps: 'card',
     width: 'standard',
@@ -68,6 +69,7 @@
       const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
       return {
         palette: PALETTES.some((p) => p.id === raw.palette) ? raw.palette : DEFAULT_PREFS.palette,
+        fontStyle: ['sans', 'serif', 'host'].includes(raw.fontStyle) ? raw.fontStyle : DEFAULT_PREFS.fontStyle,
         glass: typeof raw.glass === 'boolean' ? raw.glass : DEFAULT_PREFS.glass,
         steps: ['card', 'guide', 'off'].includes(raw.steps) ? raw.steps : DEFAULT_PREFS.steps,
         width: ['focus', 'standard', 'wide'].includes(raw.width) ? raw.width : DEFAULT_PREFS.width,
@@ -126,6 +128,7 @@
     } else {
       rootEl.setAttribute('data-folio-active', '1');
       rootEl.setAttribute('data-folio-palette', prefs.palette);
+      rootEl.setAttribute('data-folio-font', prefs.fontStyle || 'sans');
       rootEl.setAttribute('data-folio-glass', prefs.glass ? 'on' : 'off');
       rootEl.setAttribute('data-folio-steps', prefs.steps);
       rootEl.setAttribute('data-folio-width', prefs.width);
@@ -1175,6 +1178,11 @@
       };
 
       addToggle('毛玻璃质感', '输入框与浮层半透明磨砂高光', 'glass');
+      addSegmented('字体风格', 'fontStyle', [
+        ['sans', '无衬线'],
+        ['serif', '衬线'],
+        ['host', '原生'],
+      ]);
       addSegmented('执行步骤', 'steps', [
         ['card', '卡片'],
         ['guide', '引导线'],
@@ -1328,6 +1336,7 @@
     for (const attr of [
       'data-folio-active',
       'data-folio-palette',
+      'data-folio-font',
       'data-folio-glass',
       'data-folio-steps',
       'data-folio-width',

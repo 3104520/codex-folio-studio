@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.4 (2026-12-13)
+- **彻底修复 Windows 125% DPI 字体发糊与观感退化**：
+  - 恢复 Windows 原生 ClearType 锐利渲染（`-webkit-font-smoothing: auto`），消除灰度平滑在 125% 缩放下导致的模糊发虚；
+  - 优先采用可变字体 **`Anthropic Sans Web` / `Anthropic Mono Web`** + 原生中文 `Microsoft YaHei UI` 协调搭配（同步更新 `themes/light.txt` 与 `dark.txt`），并在控制室「设置」新增 **字体风格** 切换（`无衬线` / `衬线` / `原生`）；
+  - 回归原生整数像素字号与行高（正文 `14px / 24px` 保留 `430` 字重、行内代码 `13px`、侧栏 `14px`、步骤 `13px`），彻底消除 `16px / 28.48px`、`13.5px`、`12.18px` 等小数像素发糊问题；
+  - 顺手移除执行步骤卡片顶部多余的重复终端小图标（直接复用 Codex 原生步骤图标）。
+
 ## 2.1.3 (2026-12-12)
 - **修复 Markdown 表格与卡片边缘贴边问题**：覆盖 Codex 原生表格首列 `padding-left: 0px`，为所有表头与单元格补充对称留白（`10px 14px`，首尾列 `16px`）、精致行分隔线与卡片内图片 `max-width: 100%` 边界约束；优化引用块留白（`8px 16px`）。
 

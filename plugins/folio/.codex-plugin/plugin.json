@@ -1,6 +1,6 @@
 {
   "name": "folio",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "description": "Codex 桌面端 Claude Studio 风格原生美化与效率插件：5 套色板热切、毛玻璃输入框、执行步骤卡片、丝滑光标、小螃蟹挂件与三页签控制室",
   "skills": "./skills/",
   "interface": {

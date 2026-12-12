@@ -4,11 +4,19 @@
    Non-destructive, zero React DOM mutation, 100% reversible via folioDispose().
    ========================================================================== */
 
-/* ── 1. Base Tokens & Typography (Anthropic Font Series + CJK Fallbacks) ─── */
+/* ── 1. Base Tokens & Typography (Crisp Variable Anthropic Web + Native CJK) ── */
+/* Restore native Windows ClearType subpixel sharpness (overrides macOS-tuned antialiased blur on 125% DPI) */
+html[data-folio-active="1"],
+html[data-folio-active="1"] body,
+html[data-folio-active="1"] [data-app-shell-frame],
+html[data-folio-active="1"] [data-app-shell-frame] * {
+  -webkit-font-smoothing: auto !important;
+}
+
 html[data-folio-active="1"] {
-  --folio-ui: "Anthropic Sans Desktop", "OpenAI Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", sans-serif;
-  --folio-text: "Anthropic Serif Desktop", "OpenAI Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", sans-serif;
-  --folio-mono: "Anthropic Mono Desktop", ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Microsoft YaHei UI", monospace;
+  --folio-ui: "Anthropic Sans Web", "Anthropic Sans Desktop", "OpenAI Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  --folio-text: "Anthropic Sans Web", "Anthropic Sans Desktop", "OpenAI Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  --folio-mono: "Anthropic Mono Web", "Anthropic Mono Desktop", ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Microsoft YaHei UI", monospace;
 
   /* Default: Claude Classic Light (matches agy-claude-studio `claude`) */
   --folio-canvas: #ffffff;
@@ -185,13 +193,18 @@ html[data-folio-active="1"][data-folio-palette="host"] {
   --folio-removed: light-dark(#e16666, #ef8585);
 }
 
+/* Optional editorial serif font mode (selectable in Folio Studio Settings) */
+html[data-folio-active="1"][data-folio-font="serif"] {
+  --folio-text: "Anthropic Serif Web", "Anthropic Serif Desktop", "OpenAI Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", sans-serif;
+}
+
 /* Reading width presets */
 html[data-folio-active="1"][data-folio-width="focus"] { --folio-col-width: 44rem; }
 html[data-folio-active="1"][data-folio-width="standard"] { --folio-col-width: 51rem; }
 html[data-folio-active="1"][data-folio-width="wide"] { --folio-col-width: 60rem; }
 
 /* ── 2. App Shell, Tonal Hierarchy, Selection & Custom Scrollbars ────────── */
-html[data-folio-active="1"] [data-app-shell-frame] {
+html[data-folio-active="1"]:not([data-folio-font="host"]) [data-app-shell-frame] {
   --font-sans: var(--folio-ui) !important;
   --default-font-family: var(--folio-ui) !important;
   --font-ui-family: var(--folio-ui) !important;
@@ -202,6 +215,9 @@ html[data-folio-active="1"] [data-app-shell-frame] {
   --diffs-font-family: var(--folio-mono) !important;
   --diffs-header-font-family: var(--folio-ui) !important;
   font-family: var(--folio-ui);
+}
+
+html[data-folio-active="1"] [data-app-shell-frame] {
   color: var(--folio-ink);
 }
 
@@ -341,10 +357,12 @@ html[data-folio-active="1"]:not([data-folio-palette="host"]) [data-sidebar-navig
   color: var(--folio-ink);
 }
 
-/* Project & thread rows */
+/* Project & thread rows (exact integer pixel sizes for crisp 125% Windows DPI rendering) */
 html[data-folio-active="1"] [data-app-action-sidebar-project-row] {
   border-radius: 7px !important;
-  font: 500 13px/1.45 var(--folio-ui) !important;
+  font-size: 13px !important;
+  line-height: 20px !important;
+  font-weight: 500 !important;
   color: var(--folio-ink-secondary);
   transition: background-color 120ms ease, color 120ms ease;
 }
@@ -356,7 +374,9 @@ html[data-folio-active="1"] [data-app-action-sidebar-project-row]:hover {
 
 html[data-folio-active="1"] [data-app-action-sidebar-thread-row] {
   border-radius: 7px !important;
-  font: 400 13.5px/1.45 var(--folio-ui) !important;
+  font-size: 14px !important;
+  line-height: 20px !important;
+  font-weight: 400 !important;
   color: var(--folio-ink-secondary);
   transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
 }
@@ -386,30 +406,44 @@ html[data-folio-active="1"] [data-request-input-activity-root] {
   --thread-content-responsive-max-width: min(100%, var(--folio-col-width)) !important;
 }
 
-html[data-folio-active="1"] [data-app-shell-frame] :is(code, pre, kbd, samp, .font-mono) {
+html[data-folio-active="1"]:not([data-folio-font="host"]) [data-app-shell-frame] :is(code, pre, kbd, samp, .font-mono) {
   font-family: var(--folio-mono) !important;
 }
 
-/* Assistant response typography across all turns (Anthropic Serif editorial rhythm) */
+/* Assistant response typography: crisp native 14px / 24px integer rhythm (no bloated 16px blur) */
+html[data-folio-active="1"]:not([data-folio-font="host"]) :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) :is(p, li, blockquote, td, th, a) {
+  font-family: var(--folio-text) !important;
+}
+
 html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) :is(p, li, blockquote) {
-  font: 400 16px/1.78 var(--folio-text) !important;
+  font-size: 14px !important;
+  line-height: 24px !important;
+  font-weight: 430;
   color: var(--folio-ink);
+}
+
+html[data-folio-active="1"][data-folio-font="serif"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) :is(p, li, blockquote) {
+  font-size: 15px !important;
+  line-height: 26px !important;
+}
+
+html[data-folio-active="1"]:not([data-folio-font="host"]) :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) :is(h1, h2, h3, h4) {
+  font-family: var(--folio-text) !important;
 }
 
 html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) :is(h1, h2, h3, h4) {
-  font-family: var(--folio-text) !important;
   color: var(--folio-ink);
-  line-height: 1.38;
+  line-height: 1.4;
   letter-spacing: -0.01em;
 }
 
-/* Refined inline code chips — harmonious warm pill across every assistant message */
+/* Refined inline code chips — exact integer 13px (matching native codeFontSize) */
 html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) :not(pre) > code {
   background: var(--folio-code-bg) !important;
   border: 1px solid var(--folio-code-border) !important;
   border-radius: 5px !important;
-  padding: 0.08em 0.38em !important;
-  font-size: 0.87em !important;
+  padding: 1px 5px !important;
+  font-size: 13px !important;
   color: var(--folio-ink) !important;
 }
 
@@ -562,7 +596,8 @@ html[data-folio-active="1"][data-folio-steps="card"] [data-folio-step-group="1"]
 
 html[data-folio-active="1"][data-folio-steps="card"] [data-folio-step-group="1"] > [data-transcript-key] {
   padding-block: 6px;
-  font: 400 13.5px/1.55 var(--folio-ui);
+  font-size: 13px;
+  line-height: 20px;
   color: var(--folio-muted);
 }
 
@@ -579,39 +614,12 @@ html[data-folio-active="1"][data-folio-steps="guide"] [data-folio-step-group="1"
 
 html[data-folio-active="1"][data-folio-steps="guide"] [data-folio-step-group="1"] > [data-transcript-key] {
   padding-block: 4px;
-  font: 400 13.5px/1.55 var(--folio-ui);
+  font-size: 13px;
+  line-height: 20px;
   color: var(--folio-muted);
 }
 
-/* Wireframe step icons (non-invasive ::before) */
-html[data-folio-active="1"]:not([data-folio-steps="off"]) [data-folio-step-icon] {
-  position: relative;
-}
-html[data-folio-active="1"]:not([data-folio-steps="off"]) [data-folio-step-icon="cmd"]::before,
-html[data-folio-active="1"]:not([data-folio-steps="off"]) [data-folio-step-icon="edit"]::before {
-  content: "";
-  display: inline-block;
-  width: 13px;
-  height: 13px;
-  vertical-align: -2px;
-  margin-inline-end: 6px;
-  background-color: var(--folio-accent);
-  opacity: 0.72;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
-  -webkit-mask-size: 13px 13px;
-  mask-size: 13px 13px;
-}
-html[data-folio-active="1"]:not([data-folio-steps="off"]) [data-folio-step-icon="cmd"]::before {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='3' width='12' height='10' rx='2'/%3E%3Cpath d='M5 6.5l2 1.5-2 1.5M8.5 9.8h2.5'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='3' width='12' height='10' rx='2'/%3E%3Cpath d='M5 6.5l2 1.5-2 1.5M8.5 9.8h2.5'/%3E%3C/svg%3E");
-}
-html[data-folio-active="1"]:not([data-folio-steps="off"]) [data-folio-step-icon="edit"]::before {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.8 2.8l2.4 2.4-7.2 7.2-3 .6.6-3 7.2-7.2Z'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.8 2.8l2.4 2.4-7.2 7.2-3 .6.6-3 7.2-7.2Z'/%3E%3C/svg%3E");
-}
+/* Execution steps inherit Codex's native crisp row icons (no duplicate ::before icon) */
 
 /* Clean file diff cards — zero double borders or heavy drop shadows */
 html[data-folio-active="1"] [data-transcript-key] > div:has(> [class~="group/turn-diff-header"]) {
