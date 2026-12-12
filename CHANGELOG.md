@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.5 (2026-12-13)
+- **彻底修复丝滑光标漂移与丢失问题**：
+  - 增加原生陶土橙光标兜底（`caret-color: var(--folio-accent)`），任何失焦、IME 组合、选区或边界回退瞬间立即切回原生光标，杜绝「光标彻底消失」；
+  - 新增 `ResizeObserver`（监听输入框与外框尺寸变化）、`window.resize`、`scroll`、`focusin`/`focusout`、`window.blur`/`focus`、`pointerup` 全链路同步，最大化/缩放窗口、切换侧边栏或滚动时瞬间吸附对齐，不再残留悬浮在旧坐标的孤立光标；
+  - 重写 ProseMirror 坐标定位（相邻字符探针 + 当前空行 `<p><br></p>` 精准测量），并修复 Windows 中文输入法未触发 `compositionend` 时 `isComposing` 永久卡死导致光标不显示的缺陷。
+
 ## 2.1.4 (2026-12-13)
 - **彻底修复 Windows 125% DPI 字体发糊与观感退化**：
   - 恢复 Windows 原生 ClearType 锐利渲染（`-webkit-font-smoothing: auto`），消除灰度平滑在 125% 缩放下导致的模糊发虚；

@@ -1,4 +1,4 @@
-# Folio Studio 纸墨 2.1.4（Codex 桌面端美化与控制室）
+# Folio Studio 纸墨 2.1.5（Codex 桌面端美化与控制室）
 
 参考 [eosglyph/agy-claude-studio](https://github.com/eosglyph/agy-claude-studio) 的视觉美学与交互理念，为 **Codex Desktop for Windows（OpenAI.Codex）** 打造的**非侵入、零外部依赖、全入口通用、100% 可一键还原**的 Claude 风格界面美化与效率插件。
 

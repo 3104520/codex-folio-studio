@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 echo ====================================================
-echo   Codex Folio Studio 2.1.4 - One-Click Uninstaller
+echo   Codex Folio Studio 2.1.5 - One-Click Uninstaller
 echo ====================================================
 echo.
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Native.ps1" -Uninstall

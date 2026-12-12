@@ -226,6 +226,9 @@
     } else if (frame) {
       frame.style.removeProperty('--folio-sidebar-width');
     }
+    if (caretEl?.getAttribute('data-visible') === '1') {
+      scheduleCaret(false, true);
+    }
   };
   const sidebarSize = new ResizeObserver(alignShell);
 
@@ -714,7 +717,7 @@
     }
   }
 
-  // ── Smooth Gliding Terracotta Typing Caret ────────────────────────────────
+  // ── Smooth Gliding Terracotta Typing Caret (Leak-Proof & Resize/IME-Safe) ─
   let caretEl = null;
   let caretRaf = 0;
   let caretTypeTimer = 0;
@@ -730,26 +733,139 @@
     return caretEl;
   }
 
+  function clearActiveCaretAttrs() {
+    if (currentCaretEditor) {
+      currentCaretEditor.removeAttribute('data-folio-caret-active');
+    }
+    document.querySelectorAll('[data-folio-caret-active]').forEach((n) => n.removeAttribute('data-folio-caret-active'));
+  }
+
   function hideCaret() {
     if (caretEl) {
       caretEl.removeAttribute('data-visible');
       caretEl.removeAttribute('data-typing');
+      caretEl.removeAttribute('data-snap');
     }
+    clearActiveCaretAttrs();
+  }
+
+  const caretEditorResize = new ResizeObserver(() => {
+    scheduleCaret(false, true);
+  });
+
+  function observeCaretEditor(ed) {
+    if (currentCaretEditor === ed) return;
+    caretEditorResize.disconnect();
     if (currentCaretEditor) {
       currentCaretEditor.removeAttribute('data-folio-caret-active');
     }
+    currentCaretEditor = ed || null;
+    if (ed) {
+      caretEditorResize.observe(ed);
+      const card = ed.closest('[data-folio-composer-card="1"]');
+      if (card) caretEditorResize.observe(card);
+    }
   }
 
-  function updateSmoothCaret(isTyping = false) {
-    if (prefs.paused || !prefs.caret || isComposing) {
+  function measureCaretRect(range, ed, edRect) {
+    const isUsable = (r) =>
+      r &&
+      Number.isFinite(r.left) &&
+      Number.isFinite(r.top) &&
+      r.height > 2 &&
+      r.height < 64 &&
+      (r.left > 0 || r.top > 0);
+
+    // 1. Direct collapsed range client rects
+    const rects = range.getClientRects?.();
+    if (rects && rects.length) {
+      for (let i = rects.length - 1; i >= 0; i--) {
+        if (isUsable(rects[i])) {
+          return { left: rects[i].left, top: rects[i].top, height: rects[i].height };
+        }
+      }
+    }
+    const br = range.getBoundingClientRect?.();
+    if (isUsable(br) && br.width <= 4) {
+      return { left: br.left, top: br.top, height: br.height };
+    }
+
+    // 2. Text node neighbor-char probe (fixes wrapped lines & ProseMirror boundary offsets)
+    const sc = range.startContainer;
+    const so = range.startOffset;
+    if (sc && sc.nodeType === Node.TEXT_NODE) {
+      const len = sc.nodeValue ? sc.nodeValue.length : 0;
+      try {
+        if (so > 0) {
+          const probe = document.createRange();
+          probe.setStart(sc, so - 1);
+          probe.setEnd(sc, so);
+          const prs = probe.getClientRects();
+          const pr = prs.length ? prs[prs.length - 1] : probe.getBoundingClientRect();
+          if (isUsable(pr)) {
+            return { left: pr.right, top: pr.top, height: pr.height };
+          }
+        }
+        if (so < len) {
+          const probe = document.createRange();
+          probe.setStart(sc, so);
+          probe.setEnd(sc, so + 1);
+          const prs = probe.getClientRects();
+          const pr = prs.length ? prs[0] : probe.getBoundingClientRect();
+          if (isUsable(pr)) {
+            return { left: pr.left, top: pr.top, height: pr.height };
+          }
+        }
+      } catch {}
+    }
+
+    // 3. Exact current block fallback (handles empty ProseMirror <p><br></p> on any line!)
+    const startEl = sc && sc.nodeType === Node.ELEMENT_NODE ? sc : sc?.parentElement;
+    let block = startEl?.closest?.('p, li, pre, h1, h2, h3, h4, blockquote, div') || ed;
+    if (!ed.contains(block)) block = ed;
+    // If cursor sits at child offset inside element, inspect child node directly
+    if (sc && sc.nodeType === Node.ELEMENT_NODE && sc.childNodes?.length) {
+      const child = sc.childNodes[Math.min(so, sc.childNodes.length - 1)];
+      if (child && child.nodeType === Node.ELEMENT_NODE) {
+        const cr = child.getBoundingClientRect();
+        if (isUsable(cr)) {
+          return { left: cr.left, top: cr.top, height: cr.height };
+        }
+      }
+    }
+    const brEl = block.querySelector?.('br');
+    if (brEl) {
+      const bRect = brEl.getBoundingClientRect();
+      if (isUsable(bRect)) {
+        return { left: bRect.left, top: bRect.top, height: bRect.height };
+      }
+    }
+    const bpr = block.getBoundingClientRect();
+    const cs = getComputedStyle(block);
+    const fs = parseFloat(cs.fontSize) || 14;
+    const h = Math.round(fs * 1.32);
+    const padL = parseFloat(cs.paddingLeft) || 0;
+    const padT = parseFloat(cs.paddingTop) || 0;
+    if (bpr.height > 0 && bpr.width > 0) {
+      return {
+        left: bpr.left + padL,
+        top: bpr.top + padT + Math.max(0, (Math.min(bpr.height, h * 1.6) - h) / 2),
+        height: h,
+      };
+    }
+    return null;
+  }
+
+  function updateSmoothCaret(isTyping = false, snap = false) {
+    if (destroyed || document.hidden || !document.hasFocus() || prefs.paused || !prefs.caret || isComposing) {
       hideCaret();
       return;
     }
     const activeEl = document.activeElement;
     const ed = activeEl?.closest?.('[data-codex-composer][contenteditable="true"]');
-    if (!ed || !isVisible(ed, 40, 16)) {
+    if (!ed || !ed.isConnected || !isVisible(ed, 40, 16)) {
+      observeCaretEditor(null);
       hideCaret();
-      currentCaretEditor = null;
       return;
     }
 
@@ -765,43 +881,47 @@
     }
 
     const edRect = ed.getBoundingClientRect();
-    let rect = null;
-    const rects = range.getClientRects?.();
-    if (rects && rects.length) {
-      rect = rects[rects.length - 1];
-    } else {
-      const br = range.getBoundingClientRect?.();
-      if (br && (br.height > 0 || br.left > 0)) rect = br;
+    if (edRect.width < 40 || edRect.height < 14) {
+      hideCaret();
+      return;
     }
 
-    // Fallback for empty ProseMirror paragraph (<p><br></p>)
-    if (!rect || rect.height === 0) {
-      const p = ed.querySelector('p') || ed;
-      const pr = p.getBoundingClientRect();
-      const cs = getComputedStyle(ed);
-      const fs = parseFloat(cs.fontSize) || 14;
-      const h = Math.round(fs * 1.32);
-      const padL = p === ed ? parseFloat(cs.paddingLeft) || 0 : 0;
-      const padT = p === ed ? parseFloat(cs.paddingTop) || 0 : 0;
-      rect = { left: pr.left + padL, top: pr.top + padT + Math.max(0, (pr.height - h) / 2), height: h };
-    }
-
-    if (!rect || rect.height <= 0 || rect.top < edRect.top - 4 || rect.top + rect.height > edRect.bottom + 6) {
+    const rect = measureCaretRect(range, ed, edRect);
+    if (
+      !rect ||
+      rect.height <= 2 ||
+      rect.left < edRect.left - 3 ||
+      rect.left > edRect.right + 3 ||
+      rect.top < edRect.top - 4 ||
+      rect.top + rect.height > edRect.bottom + 6
+    ) {
+      // Strictly fall back to native terracotta caret if coordinates ever step outside composer bounds
       hideCaret();
       return;
     }
 
     const left = Math.min(Math.max(rect.left, edRect.left), edRect.right - 2);
-    const height = Math.max(15, Math.min(26, Math.round(rect.height)));
+    const top = Math.min(Math.max(rect.top, edRect.top), edRect.bottom - Math.min(rect.height, edRect.height));
+    const height = Math.max(15, Math.min(24, Math.round(rect.height)));
     const el = ensureCaretEl();
-    if (currentCaretEditor && currentCaretEditor !== ed) {
-      currentCaretEditor.removeAttribute('data-folio-caret-active');
-    }
-    currentCaretEditor = ed;
+    const wasVisible = el.getAttribute('data-visible') === '1';
+    const editorChanged = currentCaretEditor !== ed;
+    observeCaretEditor(ed);
     ed.setAttribute('data-folio-caret-active', '1');
+
+    if (snap || !wasVisible || editorChanged) {
+      el.setAttribute('data-snap', '1');
+    } else {
+      el.removeAttribute('data-snap');
+    }
     el.style.height = height + 'px';
-    el.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(rect.top)}px, 0)`;
+    el.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0)`;
     el.setAttribute('data-visible', '1');
+    if (snap || !wasVisible || editorChanged) {
+      // Force layout flush so next typing glide animates cleanly from this snapped spot
+      void el.offsetWidth;
+      el.removeAttribute('data-snap');
+    }
 
     if (isTyping) {
       el.setAttribute('data-typing', '1');
@@ -819,16 +939,27 @@
     }
   }
 
-  function scheduleCaret(isTyping = false) {
-    if (caretRaf) cancelAnimationFrame(caretRaf);
+  let pendingCaretSnap = false;
+  let pendingCaretTyping = false;
+  function scheduleCaret(isTyping = false, snap = false) {
+    if (isTyping) pendingCaretTyping = true;
+    if (snap) pendingCaretSnap = true;
+    if (caretRaf) return;
     caretRaf = requestAnimationFrame(() => {
       caretRaf = 0;
-      updateSmoothCaret(isTyping);
+      const t = pendingCaretTyping;
+      const s = pendingCaretSnap;
+      pendingCaretTyping = false;
+      pendingCaretSnap = false;
+      updateSmoothCaret(t, s);
     });
   }
 
-  const onSelectionChange = () => scheduleCaret(false);
-  const onEditorInput = () => scheduleCaret(true);
+  const onSelectionChange = () => scheduleCaret(false, false);
+  const onEditorInput = (e) => {
+    if (typeof e.isComposing === 'boolean') isComposing = e.isComposing;
+    scheduleCaret(true, false);
+  };
   const onEditorKeyDown = (e) => {
     if (e.key === 'Escape' && drawerOpen && !prefs.pinned) {
       drawerOpen = false;
@@ -837,7 +968,12 @@
       dock?.querySelector('.folio-toggle')?.focus();
       return;
     }
-    if (e.target?.closest?.('[data-codex-composer]')) scheduleCaret(true);
+    if (typeof e.isComposing === 'boolean') isComposing = e.isComposing;
+    if (e.target?.closest?.('[data-codex-composer]')) scheduleCaret(true, false);
+  };
+  const onEditorKeyUp = (e) => {
+    if (typeof e.isComposing === 'boolean') isComposing = e.isComposing;
+    if (e.target?.closest?.('[data-codex-composer]')) scheduleCaret(false, false);
   };
   const onCompStart = () => {
     isComposing = true;
@@ -845,9 +981,42 @@
   };
   const onCompEnd = () => {
     isComposing = false;
-    scheduleCaret(true);
+    scheduleCaret(true, true);
   };
-  const onBlurCapture = () => scheduleCaret(false);
+  const onFocusInCapture = (e) => {
+    if (e.target?.closest?.('[data-codex-composer]')) {
+      isComposing = false;
+      scheduleCaret(false, true);
+    } else {
+      hideCaret();
+    }
+  };
+  const onFocusOutCapture = () => {
+    isComposing = false;
+    scheduleCaret(false, true);
+  };
+  const onPointerUpCapture = (e) => {
+    if (e.target?.closest?.('[data-codex-composer]')) {
+      scheduleCaret(false, false);
+    }
+  };
+  const onScrollCapture = () => {
+    if (caretEl?.getAttribute('data-visible') === '1') {
+      scheduleCaret(false, true);
+    }
+  };
+  const onWindowBlur = () => {
+    isComposing = false;
+    hideCaret();
+  };
+  const onWindowFocus = () => {
+    isComposing = false;
+    scheduleCaret(false, true);
+  };
+  const onWindowResize = () => {
+    alignShell();
+    scheduleCaret(false, true);
+  };
 
   // ── Insert Preset Prompt Cleanly Into Active ProseMirror Composer ─────────
   function insertPresetText(text) {
@@ -1250,6 +1419,9 @@
     syncStepTags(host);
     syncHomeSurface(host);
     renderStudio(false);
+    if (caretEl?.getAttribute('data-visible') === '1') {
+      scheduleCaret(false, true);
+    }
   }
 
   function dismissOutside(e) {
@@ -1290,14 +1462,29 @@
   document.addEventListener('pointerdown', dismissOutside, true);
   document.addEventListener('pointermove', onHomePointerMove, true);
   document.addEventListener('pointerdown', onHomePointerDown, true);
+  document.addEventListener('pointerup', onPointerUpCapture, true);
   document.addEventListener('keydown', onEditorKeyDown, true);
+  document.addEventListener('keyup', onEditorKeyUp, true);
   document.addEventListener('selectionchange', onSelectionChange, true);
   document.addEventListener('input', onEditorInput, true);
   document.addEventListener('compositionstart', onCompStart, true);
   document.addEventListener('compositionend', onCompEnd, true);
-  document.addEventListener('blur', onBlurCapture, true);
-  document.addEventListener('visibilitychange', onCrabVisibility);
-  window.addEventListener('resize', alignShell, { passive: true });
+  document.addEventListener('focusin', onFocusInCapture, true);
+  document.addEventListener('focusout', onFocusOutCapture, true);
+  document.addEventListener('scroll', onScrollCapture, true);
+  const onDocVisibility = () => {
+    onCrabVisibility();
+    if (document.hidden) {
+      isComposing = false;
+      hideCaret();
+    } else {
+      scheduleCaret(false, true);
+    }
+  };
+  document.addEventListener('visibilitychange', onDocVisibility);
+  window.addEventListener('blur', onWindowBlur);
+  window.addEventListener('focus', onWindowFocus);
+  window.addEventListener('resize', onWindowResize, { passive: true });
 
   refresh();
 
@@ -1311,20 +1498,27 @@
     if (caretRaf) cancelAnimationFrame(caretRaf);
     stopRipple();
     unmountCrab();
+    caretEditorResize.disconnect();
     sidebarSize.disconnect();
     observer.disconnect();
 
     document.removeEventListener('pointerdown', dismissOutside, true);
     document.removeEventListener('pointermove', onHomePointerMove, true);
     document.removeEventListener('pointerdown', onHomePointerDown, true);
+    document.removeEventListener('pointerup', onPointerUpCapture, true);
     document.removeEventListener('keydown', onEditorKeyDown, true);
+    document.removeEventListener('keyup', onEditorKeyUp, true);
     document.removeEventListener('selectionchange', onSelectionChange, true);
     document.removeEventListener('input', onEditorInput, true);
     document.removeEventListener('compositionstart', onCompStart, true);
     document.removeEventListener('compositionend', onCompEnd, true);
-    document.removeEventListener('blur', onBlurCapture, true);
-    document.removeEventListener('visibilitychange', onCrabVisibility);
-    window.removeEventListener('resize', alignShell);
+    document.removeEventListener('focusin', onFocusInCapture, true);
+    document.removeEventListener('focusout', onFocusOutCapture, true);
+    document.removeEventListener('scroll', onScrollCapture, true);
+    document.removeEventListener('visibilitychange', onDocVisibility);
+    window.removeEventListener('blur', onWindowBlur);
+    window.removeEventListener('focus', onWindowFocus);
+    window.removeEventListener('resize', onWindowResize);
 
     frame?.style.removeProperty('--folio-sidebar-width');
     dock?.remove();
