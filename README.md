@@ -1,4 +1,4 @@
-# Folio Studio 纸墨 2.1.2（Codex 桌面端美化与控制室）
+# Folio Studio 纸墨 2.1.3（Codex 桌面端美化与控制室）
 
 参考 [eosglyph/agy-claude-studio](https://github.com/eosglyph/agy-claude-studio) 的视觉美学与交互理念，为 **Codex Desktop for Windows（OpenAI.Codex）** 打造的**非侵入、零外部依赖、全入口通用、100% 可一键还原**的 Claude 风格界面美化与效率插件。
 
@@ -29,7 +29,7 @@
 ## 快速安装与使用（Windows）
 
 ### 1. 一键安装（推荐）
-1. 从 [GitHub Releases](https://github.com/3104520/codex-folio-studio/releases) 下载 `Codex-Folio-Studio-v2.1.2-Windows.zip`（或克隆本仓库），解压到任意固定目录（建议放在非系统盘，例如 `D:\Tools\codex-folio`）。
+1. 从 [GitHub Releases](https://github.com/3104520/codex-folio-studio/releases) 下载最新 `Codex-Folio-Studio-v*.zip`（或克隆本仓库），解压到任意固定目录（建议放在非系统盘，例如 `D:\Tools\codex-folio`）。
 2. 双击运行根目录下的 **[Install.cmd](Install.cmd)**。
    - 自动检测本机 Python 3（亦可通过环境变量 `FOLIO_PYTHON` 指定）。
    - 注册开机自启项 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\CodexFolioDaemon` 并立即启动常驻守护。

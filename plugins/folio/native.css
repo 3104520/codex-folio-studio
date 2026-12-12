@@ -426,16 +426,31 @@ html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"]
   border-inline-start: 2.5px solid var(--folio-accent) !important;
   background: color-mix(in srgb, var(--folio-accent) 4%, transparent);
   border-radius: 0 8px 8px 0;
-  padding: 6px 14px;
+  padding: 8px 16px !important;
   color: var(--folio-ink-secondary);
 }
 
-/* Rounded Markdown tables (preserving horizontal scroll wrapper) */
+/* Rounded Markdown tables (balanced card padding on all edges + crisp row dividers) */
 html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) table {
+  width: 100% !important;
+  box-sizing: border-box !important;
   border-collapse: separate !important;
   border-spacing: 0 !important;
+  background: var(--folio-surface-elevated) !important;
   border: 1px solid var(--folio-border-1) !important;
   border-radius: 10px !important;
+  overflow: hidden !important;
+}
+html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) table :is(th, td) {
+  padding: 10px 14px !important;
+  vertical-align: top;
+  box-sizing: border-box !important;
+}
+html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) table tr > :first-child {
+  padding-inline-start: 16px !important;
+}
+html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) table tr > :last-child {
+  padding-inline-end: 16px !important;
 }
 html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) table thead th {
   background: var(--folio-wash) !important;
@@ -445,10 +460,27 @@ html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"]
   color: var(--folio-ink-secondary) !important;
   border-bottom: 1px solid var(--folio-border-1) !important;
 }
+html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) table tbody tr:not(:last-child) td {
+  border-bottom: 1px solid color-mix(in srgb, var(--folio-border-1) 85%, transparent) !important;
+}
+html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) table tbody tr:last-child td {
+  border-bottom: 0 !important;
+}
+html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) table :is(th, td) img {
+  max-width: 100% !important;
+  height: auto !important;
+  border-radius: 6px !important;
+}
 html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) table thead tr:first-child > :first-child { border-top-left-radius: 9px; }
 html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) table thead tr:first-child > :last-child { border-top-right-radius: 9px; }
 html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) table tbody tr:last-child > :first-child { border-bottom-left-radius: 9px; }
 html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) table tbody tr:last-child > :last-child { border-bottom-right-radius: 9px; }
+
+/* Keep embedded images cleanly contained inside cards/prose */
+html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) img {
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
 
 /* Editorial links */
 html[data-folio-active="1"] :is([data-local-conversation-final-assistant="true"], [data-final-response="true"], [data-conversation-role="assistant"]) a {

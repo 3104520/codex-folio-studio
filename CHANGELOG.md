@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.1.3 (2026-12-12)
+- **修复 Markdown 表格与卡片边缘贴边问题**：覆盖 Codex 原生表格首列 `padding-left: 0px`，为所有表头与单元格补充对称留白（`10px 14px`，首尾列 `16px`）、精致行分隔线与卡片内图片 `max-width: 100%` 边界约束；优化引用块留白（`8px 16px`）。
+
 ## 2.1.2 (2026-12-12)
 - **零外部依赖**：`plugins/folio/attach.py` 新增纯 Python 标准库 RFC 6455 本地回环 WebSocket 客户端回退（`_StdlibWS`），无需 `pip install websocket-client` 即可运行。
 - **完全可移植打包**：`Native.ps1` 与 `attach.py` 自动探测系统 Python 3 并自适应运行状态目录（`FOLIO_STATE_DIR` → `D:\CodexProgress` → `%LOCALAPPDATA%\CodexFolio`），清除本机硬编码路径。
